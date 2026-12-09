@@ -6,14 +6,9 @@ targets:
         generate_for:
           - lib/src/**
           - test/**
-      json_serializable:
-        enabled: true
-        generate_for:
-          - lib/src/**
-          - test/**
-        options:
-          explicit_to_json: false
-          include_if_null: false
-          generic_argument_factories: true
+      # zorphy 3 owns the colocated `.g.dart` output for archetype
+      # libraries; source_gen's combining builder would claim the same
+      # files, so the combiner stays off here (json_serializable is no
+      # longer a dependency of this package).
       source_gen:combining_builder:
-        enabled: true
+        enabled: false

@@ -11,7 +11,7 @@ environment:
 
 
 dependencies:
-  zuraffa: ^7.5.0
+  zuraffa: ^8.0.0-dev.1
   # The native-library loader and the shared conversion bridge need dart:ffi
   # and one HTTP client for the download fallback.
   ffi: ^2.1.0

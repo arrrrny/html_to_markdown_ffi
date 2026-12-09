@@ -14,18 +14,17 @@ class _FakeRepository implements HtmConversionRepository {
   final HtmConversion answer;
 
   @override
-  Future<HtmConversion> get(QueryParams<HtmConversion> params) async =>
-      answer;
+  Future<HtmConversion> get(QueryParams<HtmConversion> params) async => answer;
 
   @override
   Future<HtmConversion> update(
-          UpdateParams<String, HtmConversionPatch> params) async =>
-      answer;
+    UpdateParams<String, HtmConversionPatch> params,
+  ) async => answer;
 
   @override
   Future<HtmConversion> toggle(
-          ToggleParams<String, Field<HtmConversion, dynamic>> params) async =>
-      answer;
+    ToggleParams<String, Field<HtmConversion, dynamic>> params,
+  ) async => answer;
 }
 
 void main() {
@@ -36,13 +35,18 @@ void main() {
       );
       final service = HtmlToMarkdownFfiService(port: port);
 
-      final result = service.convert('<h1>Title</h1>',
-          options: ConversionOptions(bullets: '*'));
+      final result = service.convert(
+        '<h1>Title</h1>',
+        options: ConversionOptions(bullets: '*'),
+      );
 
       expect(result.content, '# Title');
       expect(port.calls, contains('convertSync'));
-      expect(port.lastOptions?.bullets, '*',
-          reason: 'the sync path must pass options through to the port');
+      expect(
+        port.lastOptions?.bullets,
+        '*',
+        reason: 'the sync path must pass options through to the port',
+      );
     });
 
     test('convertAsync routes through the port async path', () async {
@@ -61,8 +65,10 @@ void main() {
       final port = FakeHtmPort();
       final service = HtmlToMarkdownFfiService(port: port);
 
-      await service.convertAsync('<h1>Hi</h1>',
-          options: ConversionOptions(headingStyle: HeadingStyle.setext));
+      await service.convertAsync(
+        '<h1>Hi</h1>',
+        options: ConversionOptions(headingStyle: HeadingStyle.setext),
+      );
 
       expect(port.lastOptions?.headingStyle, HeadingStyle.setext);
     });
@@ -75,18 +81,29 @@ void main() {
 
   group('UnwiredHtmlToMarkdownFfiPort', () {
     test('surfaces the typed port_not_wired failure', () async {
-      final service =
-          HtmlToMarkdownFfiService(port: const UnwiredHtmlToMarkdownFfiPort());
+      final service = HtmlToMarkdownFfiService(
+        port: const UnwiredHtmlToMarkdownFfiPort(),
+      );
 
       expect(
         () => service.convert('<p>x</p>'),
-        throwsA(isA<HtmlToMarkdownFfiException>()
-            .having((e) => e.code, 'code', 'port_not_wired')),
+        throwsA(
+          isA<HtmlToMarkdownFfiException>().having(
+            (e) => e.code,
+            'code',
+            'port_not_wired',
+          ),
+        ),
       );
       await expectLater(
         service.convertAsync('<p>x</p>'),
-        throwsA(isA<HtmlToMarkdownFfiException>()
-            .having((e) => e.code, 'code', 'port_not_wired')),
+        throwsA(
+          isA<HtmlToMarkdownFfiException>().having(
+            (e) => e.code,
+            'code',
+            'port_not_wired',
+          ),
+        ),
       );
     });
   });
@@ -94,7 +111,7 @@ void main() {
   group('datasource path through the generated stack', () {
     test('convertAsync without a port flows usecase -> repository -> '
         'datasource seam', () async {
-      final done = HtmConversion(
+      final done = HtmConversion.fromTrusted(
         id: 'prepared',
         html: '<h1>Title</h1>',
         optionsJson: '{}',
@@ -124,7 +141,8 @@ void main() {
 
     test('toConversionResult decodes the bridge result json', () {
       final result = conversionResultFromJson(
-          '{"content":"hi","tables":[],"images":[],"warnings":[]}');
+        '{"content":"hi","tables":[],"images":[],"warnings":[]}',
+      );
       expect(result.content, 'hi');
     });
   });

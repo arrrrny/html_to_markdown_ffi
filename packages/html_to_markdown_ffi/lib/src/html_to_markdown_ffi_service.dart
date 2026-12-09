@@ -35,11 +35,12 @@ class HtmlToMarkdownFfiService {
     this.port,
     HtmConversionRepository? repository,
     NativeHtmConversionDataSource? nativeDataSource,
-  })  : _repository = repository ??
-            DataHtmConversionRepository(
-                nativeDataSource ?? NativeHtmConversionDataSource()),
-        _nativeDataSource =
-            nativeDataSource ?? NativeHtmConversionDataSource();
+  }) : _repository =
+           repository ??
+           DataHtmConversionRepository(
+             nativeDataSource ?? NativeHtmConversionDataSource(),
+           ),
+       _nativeDataSource = nativeDataSource ?? NativeHtmConversionDataSource();
 
   /// The datasource-path service: the preserved in-process bridge.
   factory HtmlToMarkdownFfiService.native() => HtmlToMarkdownFfiService();
@@ -81,10 +82,9 @@ class HtmlToMarkdownFfiService {
       id: _nextId(),
       options: options,
     );
-    return toConversionResult(_nativeDataSource.convertNow(
-      request,
-      visitor: visitor,
-    ));
+    return toConversionResult(
+      _nativeDataSource.convertNow(request, visitor: visitor),
+    );
   }
 
   /// The async conversion path (envelope-wrapped when an adapter is wired).
@@ -95,15 +95,18 @@ class HtmlToMarkdownFfiService {
   }) {
     final bound = port;
     if (bound != null) {
-      return Future.sync(() => bound.convert(
-            id: _nextId(),
-            html: html,
-            options: options,
-            visitor: visitor,
-          ));
+      return Future.sync(
+        () => bound.convert(
+          id: _nextId(),
+          html: html,
+          options: options,
+          visitor: visitor,
+        ),
+      );
     }
     return Future.sync(
-        () => _convertViaStack(html, options: options, visitor: visitor));
+      () => _convertViaStack(html, options: options, visitor: visitor),
+    );
   }
 
   Future<ConversionResult> _convertViaStack(
@@ -118,10 +121,9 @@ class HtmlToMarkdownFfiService {
       options: options,
     );
     final done = await useCase.execute(
-      QueryParams<HtmConversion>(params: {
-        'request': request,
-        'visitor': ?visitor,
-      }),
+      QueryParams<HtmConversion>.fromTrusted(
+        params: {'request': request, 'visitor': ?visitor},
+      ),
       null,
     );
     return toConversionResult(done);
@@ -138,11 +140,11 @@ class UnwiredHtmlToMarkdownFfiPort implements HtmlToMarkdownFfiPort {
   const UnwiredHtmlToMarkdownFfiPort();
 
   Never _unwired() => throw const HtmlToMarkdownFfiException(
-        'port_not_wired',
-        'No HtmlToMarkdownFfiPort was registered — wire the platform adapter '
+    'port_not_wired',
+    'No HtmlToMarkdownFfiPort was registered — wire the platform adapter '
         'for the running platform before resolving HtmlToMarkdownFfiService.',
-        recoverable: false,
-      );
+    recoverable: false,
+  );
 
   @override
   Future<bool> isSupported() async => _unwired();
@@ -153,8 +155,7 @@ class UnwiredHtmlToMarkdownFfiPort implements HtmlToMarkdownFfiPort {
     required String html,
     ConversionOptions? options,
     Visitor? visitor,
-  }) =>
-      _unwired();
+  }) => _unwired();
 
   @override
   ConversionResult convertSync({
@@ -162,8 +163,7 @@ class UnwiredHtmlToMarkdownFfiPort implements HtmlToMarkdownFfiPort {
     required String html,
     ConversionOptions? options,
     Visitor? visitor,
-  }) =>
-      _unwired();
+  }) => _unwired();
 }
 
 /// Registers the html_to_markdown_ffi stack onto [getIt]: the
@@ -180,7 +180,10 @@ void registerHtmlToMarkdownFfiDependencies(
   getIt.registerLazySingleton<HtmlToMarkdownFfiService>(
     () => HtmlToMarkdownFfiService(
       port:
-          port ?? (getIt.isRegistered<HtmlToMarkdownFfiPort>() ? getIt<HtmlToMarkdownFfiPort>() : null),
+          port ??
+          (getIt.isRegistered<HtmlToMarkdownFfiPort>()
+              ? getIt<HtmlToMarkdownFfiPort>()
+              : null),
     ),
   );
 }
