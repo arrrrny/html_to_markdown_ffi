@@ -16,8 +16,8 @@ dependencies:
   # from this package directly, so json_serializable asks for it as a declared
   # dependency rather than one reached through zorphy_annotation's re-export.
   json_annotation: ^4.12.0
-  zorphy_annotation: ^2.4.6
-  zuraffa: ^7.5.0
+  zorphy_annotation: ^3.3.5
+  zuraffa: ^8.0.0-dev.20
   # The shared, Flutter-free core: the port contract, the native-library
   # loader, and the in-process conversion bridge. It asks for no Flutter
   # SDK, so this package stays resolvable for a consumer that is not a

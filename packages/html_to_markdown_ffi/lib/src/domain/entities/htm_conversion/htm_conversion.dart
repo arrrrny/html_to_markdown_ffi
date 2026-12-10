@@ -5,12 +5,11 @@
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 part 'htm_conversion.zorphy.dart';
-part 'htm_conversion.g.dart';
 
 /// HtmConversion entity — one conversion request/result pair, identified
 /// by [id] (assigned per call by the service, mirroring the family's
 /// module-registry pattern).
-@Zorphy(generateJson: true, generateCompareTo: true)
+@ZorphyEntity(principalKey: #id)
 abstract class $HtmConversion {
   String get html;
   String get optionsJson;

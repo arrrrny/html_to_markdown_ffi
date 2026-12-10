@@ -11,7 +11,7 @@ environment:
   flutter: ">=3.27.0"
 
 dependencies:
-  zuraffa: ^7.5.0
+  zuraffa: ^8.0.0-dev.20
   html_to_markdown_ffi_platform: ^1.3.2
 
 dev_dependencies:

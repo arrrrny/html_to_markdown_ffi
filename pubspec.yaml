@@ -33,8 +33,8 @@ dependencies:
   # The family members are reachable from the workspace root, so the
   # scenarios can assert the family's public contract at runtime instead of
   # reading its source text.
-  zuraffa: ^7.5.0
-  zorphy_annotation: ^2.4.6
+  zuraffa: ^8.0.0-dev.20
+  zorphy_annotation: ^3.3.5
   zuraffa_ffi: ^7.5.0
   zuraffa_ffi_platform: ^7.5.0
   html_to_markdown_ffi: ^1.2.3
