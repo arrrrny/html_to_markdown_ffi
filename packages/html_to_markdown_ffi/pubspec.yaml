@@ -13,7 +13,10 @@ dependencies:
   get_it: ^9.0.0
   ffi: ^2.1.0
   http: ^1.4.0
-  zorphy_annotation: ^3.3.9
+  # Pinned: no lockfile is committed, so a caret would resolve the newest
+  # zorphy_annotation, whose descriptor contract the committed generated
+  # entity does not implement (the builder here is zorphy 3.3.9).
+  zorphy_annotation: 3.3.9
   zuraffa: ^8.0.0-dev.23
   # The shared, Flutter-free core: the port contract, the native-library
   # loader, and the in-process conversion bridge. It asks for no Flutter

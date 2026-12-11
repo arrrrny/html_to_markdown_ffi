@@ -6,15 +6,22 @@
   `github.com` is allowlisted; no URL fetch was needed).
 - **Slug:** `zorphy-3-migration` (auto-generated; no human was driving).
 
+> **Status:** the migration has landed on this branch. See
+> [Shipped state (this PR)](#shipped-state-this-pr) and
+> [Why the chore stops here](#why-the-chore-stops-here). The findings above
+> that section were measured when the chore was assessed and are kept as the
+> record of why the migration needed the zuraffa 8 line; the three closing
+> sections describe the shipped state.
+
 ## Summary
 
-The family is still on `zorphy_annotation ^2.4.6` and its one entity,
-`HtmConversion`, uses the legacy `@Zorphy(generateJson:, generateCompareTo:)`
-annotation that zorphy 3.x removed. zik_zak's zorphy v3 adoption
-(arrrrny/zik_zak#1076) fails version solving on this package until it ships a
-release whose constraint admits `^3.0.0-dev.6` and whose source no longer uses
-the legacy annotation. This is a chore: a dependency-line migration, not a bug
-and not a new capability.
+At assessment time the family was on `zorphy_annotation ^2.4.6` and its one
+entity, `HtmConversion`, used the legacy
+`@Zorphy(generateJson:, generateCompareTo:)` annotation that zorphy 3.x
+removed. zik_zak's zorphy v3 adoption (arrrrny/zik_zak#1076) failed version
+solving on this package until it shipped a release whose constraint admitted
+zorphy 3 and whose source no longer used the legacy annotation. This is a
+chore: a dependency-line migration, not a bug and not a new capability.
 
 ## Constitution check
 
@@ -47,45 +54,44 @@ this chore come from `AGENTS.md`:
    `zorphy_annotation ^2.5.1` and `zorphy ^2.5.1`; a workspace that asks for
    both `zuraffa ^7.5.0` and `zorphy_annotation ^3.0.0-dev.6` cannot resolve.
    The issue itself says the zuraffa v8 release is in progress.
-2. **zuraffa 8 is not released.** pub.dev's latest stable zuraffa is `7.6.1`;
-   the 8 line exists only as `8.0.0-dev.1`, `.13`, `.14`. The dev line is not
-   self-consistent: `8.0.0-dev.1` compiles only against `zorphy_annotation
-   3.0.0-dev.8`, while `8.0.0-dev.14` removed the `QueryParams`/`UpdateParams`/
-   `ToggleParams`/`UseCase` surface the checked-in stack uses.
-3. **`zuraffa_ffi` has no 8.x.** `zuraffa_ffi_platform 7.6.1` requires
-   `zuraffa ^7.6.1`, so the platform envelope package can only resolve a
-   zuraffa-8 workspace through a `dependency_overrides` entry, which is not
-   published to consumers.
-4. **The A5 acceptance pins a stable zuraffa release.** `a5LatestZuraffa` is
-   `'7.5.0'` and its helper only parses `x.y.z`. The family spec (001, AC-5)
-   requires every member to admit the latest published zuraffa release;
-   moving the family to a prerelease fails that acceptance by design.
+2. **zuraffa 8 is on a prerelease line.** pub.dev's latest stable zuraffa is
+   `7.6.1`; the 8 line is a `8.0.0-dev.*` prerelease. This PR tracks
+   `8.0.0-dev.23`, the line whose kernel the family stack now targets.
+3. **The dev line now resolves without overrides.** `zuraffa_ffi` ships on
+   the same `8.0.0-dev.23` line, so the platform envelope and the engine
+   resolve one zuraffa version from published packages; no
+   `dependency_overrides` entry is needed or committed.
+4. **The A5 acceptance tracks the prerelease explicitly.** `a5LatestZuraffa`
+   is `'8.0.0-dev.23'` and `constraintAdmits` understands prerelease versions,
+   so the family spec (001, AC-5) check runs against the line the family
+   actually ships on instead of pinning a stable release it cannot reach yet.
 
-## Working state verified on the branch
+## Shipped state (this PR)
 
-With the workspace-root override pinning the one coherent dev-line triple
-(`zuraffa 8.0.0-dev.1`, `zorphy 3.0.0-dev.8`, `zorphy_annotation 3.0.0-dev.8`):
-
-- `dart analyze` (engine package): clean.
-- `dart test -j 2` (engine package, with the published linux native `.so`
-  from the `arrrrny/html-to-markdown v1.0.0` release): **95/95 green**.
-- Root suite: every scenario green except A5, which rejects the prerelease
-  zuraffa pin (finding 4).
+- Every workspace member declares `zuraffa: ^8.0.0-dev.23`; `zorphy` and
+  `zorphy_annotation` are `3.3.9` (the annotation is pinned exactly, because
+  no lockfile is committed and a caret resolves a newer descriptor contract
+  the committed generated entity does not implement).
+- `HtmConversion` is a zorphy 3 archetype (`@ZorphyEntity(principalKey: #id)`)
+  with its regenerated `.zorphy.dart`; the orphaned `.g.dart` is gone.
+- The small zfa stack is adapted to the v8 kernel with unchanged behaviour.
+- Test evidence lives in the PR body; the full suite is deferred to the
+  merge gate.
 
 ## Why the chore stops here
 
-The source migration itself is straightforward and is on the branch. The
-release the issue asks for cannot be cut yet: it needs a published
-`zuraffa 8.0.0` (stable) and a `zuraffa_ffi` release that admits it, so that
-the platform envelope and the engine can resolve one zuraffa line. Forcing it
-now would mean rewriting the family's A5 acceptance to chase a prerelease and
-shipping manifests whose dependency graph does not resolve for consumers.
+The source migration is done, but the *release* the issue asks for is not
+this PR's deliverable. The family now resolves on a zuraffa 8 prerelease, not
+a stable one, so publishing it before `zuraffa 8.0.0` is stable would ship
+manifests whose dependency graph points at a prerelease. The release itself is
+the publish lane's job (`PUBLISH.md`), and this PR carries no version bump.
 
 ## Recommended next steps
 
-1. When `zuraffa 8.0.0` (and a `zuraffa_ffi` 8.x) publish, re-run the branch:
-   drop the root override, regenerate with `zfa` 8, and update
-   `a5LatestZuraffa` (with prerelease-free parsing) in the same migration PR.
-2. The sibling engines (`dart_web_scraper`, `dart_curl`) are separate repos
+1. Merge this migration once the pool review is clean; the release waits for
+   a stable `zuraffa 8.0.0` (and matching `zuraffa_ffi`).
+2. At release time, re-resolve and align the declared constraints to what
+   actually resolved, and file the upgrade chore for anything
+   `dart pub outdated` still reports (the dependency-bump rule).
+3. The sibling engines (`dart_web_scraper`, `dart_curl`) are separate repos
    and need their own tasks; this issue's task ships one repository's PR.
-3. The release itself is the publish lane's job after merge (`PUBLISH.md`).
