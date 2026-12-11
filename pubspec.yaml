@@ -18,12 +18,11 @@ workspace:
   - packages/html_to_markdown_ffi_macos
 
 dev_dependencies:
+  get_it: ^9.0.0
   lints: ^6.0.0
   test: ^1.25.0
 
   build_runner: ^2.4.0
-  zuraffa_codegen: ^8.0.0-dev.14
-  json_serializable: ^6.7.0
   coverage: ^1.15.1
   mutation_test: ^1.8.1
   # The scenarios read the family's shipped pubspecs, so they parse them
@@ -34,20 +33,11 @@ dependencies:
   # The family members are reachable from the workspace root, so the
   # scenarios can assert the family's public contract at runtime instead of
   # reading its source text.
-  zuraffa: 8.0.0-dev.14
-  zorphy_annotation: ^3.0.0-dev.6
-  zuraffa_ffi: ^7.5.0
-  zuraffa_ffi_platform: ^7.5.0
+  zuraffa: ^8.0.0-dev.23
+  zorphy_annotation: ^3.3.9
+  zuraffa_ffi: ^8.0.0-dev.23
+  zuraffa_ffi_platform: ^8.0.0-dev.23
   html_to_markdown_ffi: ^1.2.3
   html_to_markdown_ffi_flutter: ^1.2.3
   html_to_markdown_ffi_platform: ^1.2.3
 
-
-# Transitional: zuraffa_ffi 7.x still requires zuraffa ^7.x while the zorphy 3
-# migration needs the zuraffa 8 line. Workspace-root only (publish_to: none);
-# nothing here is published. Drop once zuraffa_ffi publishes an 8.x-compatible
-# release.
-dependency_overrides:
-  zuraffa: 8.0.0-dev.1
-  zorphy: 3.0.0-dev.8
-  zorphy_annotation: 3.0.0-dev.8

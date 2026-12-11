@@ -1,5 +1,5 @@
 import 'package:html_to_markdown_ffi_platform/html_to_markdown_ffi_platform.dart';
-import 'package:zuraffa/zuraffa.dart';
+import 'package:get_it/get_it.dart';
 
 import 'ios_html_to_markdown_ffi_channel.dart';
 import 'ios_html_to_markdown_ffi_exception.dart';

@@ -1,3 +1,4 @@
+// dart format width=80
 part of 'htm_conversion.dart';
 
 // ignore_for_file: UNNECESSARY_CAST
@@ -20,22 +21,18 @@ final class HtmConversion implements ZorphyEntityBase<String> {
 
   static const HtmConversionLenses lenses = HtmConversionLenses();
 
-  static const ZorphyEntityDescriptor<HtmConversion> descriptor =
+  static const ZorphySingleKeyDescriptor<HtmConversion> descriptor =
       _HtmConversionDescriptor._();
 
-  HtmConversion copyWith({
-    String? html,
-    String? optionsJson,
-    String? resultJson,
-    String? id,
-  }) {
-    return HtmConversion.fromTrusted(
-      html: html ?? this.html,
-      optionsJson: optionsJson ?? this.optionsJson,
-      resultJson: resultJson ?? this.resultJson,
-      id: id ?? this.id,
-    );
-  }
+  static const String htmlPointer = '/html';
+
+  static const String optionsJsonPointer = '/optionsJson';
+
+  static const String resultJsonPointer = '/resultJson';
+
+  static const String idPointer = '/id';
+
+  HtmConversionCopyWith get copyWith => _HtmConversionCopyWith(this);
 
   @override
   bool operator ==(Object other) {
@@ -52,34 +49,93 @@ final class HtmConversion implements ZorphyEntityBase<String> {
 
   @override
   String toString() =>
-      'HtmConversion(html: $html, optionsJson: $optionsJson, resultJson: $resultJson, id: $id)';
+      'HtmConversion(html: ${html}, optionsJson: ${optionsJson}, resultJson: ${resultJson}, id: ${id})';
 
   String get principalKey => id;
 
   static ZorphyBoundaryResult<HtmConversion> fromWire(
-    Map<String, Object?> raw,
-  ) {
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     final violations = <FieldViolation>[];
-    final Object? raw_html = raw['html'];
-    String? _html;
-    _html = _boundaryAs<String>(raw_html, '/html', violations);
-    final Object? raw_optionsJson = raw['optionsJson'];
-    String? _optionsJson;
-    _optionsJson = _boundaryAs<String>(
+    var rawMap = raw;
+    final persistedVersion = rawMap['schemaVersion'] ?? 1;
+    if (persistedVersion is! int) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion > 1) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int <= 1',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion < 1) {
+      rawMap = rawMap;
+    }
+    if (rawMap.containsKey('schemaVersion')) {
+      rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
+    }
+    if (depth > maxDepth) {
+      return BoundaryErr<HtmConversion>(
+        targetType: 'HtmConversion',
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'depth <= $maxDepth',
+            actual: 'depth $depth',
+            code: 'max_depth_exceeded',
+          ),
+        ],
+      );
+    }
+    if (mode == ZorphyWireMode.strict) {
+      for (final key in rawMap.keys) {
+        if (!<String>{
+          'html',
+          'optionsJson',
+          'resultJson',
+          'id',
+        }.contains(key)) {
+          violations.add(
+            FieldViolation(
+              path: '/${ZorphyPatchWire.pointerToken(key)}',
+              expected: 'a declared field',
+              actual: 'unknown key',
+              code: 'unknown_field',
+            ),
+          );
+        }
+      }
+    }
+    final Object? raw_html = rawMap['html'];
+    final String? _html = _boundaryAs<String>(
+      raw_html,
+      htmlPointer,
+      violations,
+    );
+    final Object? raw_optionsJson = rawMap['optionsJson'];
+    final String? _optionsJson = _boundaryAs<String>(
       raw_optionsJson,
-      '/optionsJson',
+      optionsJsonPointer,
       violations,
     );
-    final Object? raw_resultJson = raw['resultJson'];
-    String? _resultJson;
-    _resultJson = _boundaryAs<String>(
+    final Object? raw_resultJson = rawMap['resultJson'];
+    final String? _resultJson = _boundaryAs<String>(
       raw_resultJson,
-      '/resultJson',
+      resultJsonPointer,
       violations,
     );
-    final Object? raw_id = raw['id'];
-    String? _id;
-    _id = _boundaryAs<String>(raw_id, '/id', violations);
+    final Object? raw_id = rawMap['id'];
+    final String? _id = _boundaryAs<String>(raw_id, idPointer, violations);
     if (violations.isNotEmpty) {
       return BoundaryErr<HtmConversion>(
         targetType: 'HtmConversion',
@@ -96,7 +152,12 @@ final class HtmConversion implements ZorphyEntityBase<String> {
     );
   }
 
-  Map<String, Object?> toWire() {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    if (depth > maxDepth) {
+      throw StateError(
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding HtmConversion',
+      );
+    }
     final map = <String, Object?>{};
     map['html'] = this.html;
     map['optionsJson'] = this.optionsJson;
@@ -123,23 +184,23 @@ final class HtmConversion implements ZorphyEntityBase<String> {
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<HtmConversion, Object?>? resolvePath(String pointer) {
     return switch (pointer) {
-      '/html' => ZorphyLens<HtmConversion, Object?>(
-        path: '/html',
+      htmlPointer => ZorphyLens<HtmConversion, Object?>(
+        path: htmlPointer,
         get: (root) => root.html,
         set: (root, value) => root.copyWith(html: value as String),
       ),
-      '/optionsJson' => ZorphyLens<HtmConversion, Object?>(
-        path: '/optionsJson',
+      optionsJsonPointer => ZorphyLens<HtmConversion, Object?>(
+        path: optionsJsonPointer,
         get: (root) => root.optionsJson,
         set: (root, value) => root.copyWith(optionsJson: value as String),
       ),
-      '/resultJson' => ZorphyLens<HtmConversion, Object?>(
-        path: '/resultJson',
+      resultJsonPointer => ZorphyLens<HtmConversion, Object?>(
+        path: resultJsonPointer,
         get: (root) => root.resultJson,
         set: (root, value) => root.copyWith(resultJson: value as String),
       ),
-      '/id' => ZorphyLens<HtmConversion, Object?>(
-        path: '/id',
+      idPointer => ZorphyLens<HtmConversion, Object?>(
+        path: idPointer,
         get: (root) => root.id,
         set: (root, value) => root.copyWith(id: value as String),
       ),
@@ -148,6 +209,38 @@ final class HtmConversion implements ZorphyEntityBase<String> {
   }
 }
 
+abstract interface class HtmConversionCopyWith {
+  HtmConversion call({
+    String? html,
+    String? optionsJson,
+    String? resultJson,
+    String? id,
+  });
+}
+
+final class _HtmConversionCopyWith implements HtmConversionCopyWith {
+  const _HtmConversionCopyWith(this._value);
+
+  final HtmConversion _value;
+
+  @override
+  HtmConversion call({
+    Object? html,
+    Object? optionsJson,
+    Object? resultJson,
+    Object? id,
+  }) {
+    _value;
+    return HtmConversion.fromTrusted(
+      html: html == null ? _value.html : html as String,
+      optionsJson: optionsJson == null
+          ? _value.optionsJson
+          : optionsJson as String,
+      resultJson: resultJson == null ? _value.resultJson : resultJson as String,
+      id: id == null ? _value.id : id as String,
+    );
+  }
+}
 
 final class HtmConversionPatch implements ZorphyPatch<HtmConversion> {
   HtmConversionPatch({
@@ -399,13 +492,21 @@ final class HtmConversionPatch implements ZorphyPatch<HtmConversion> {
 class HtmConversionMockData {
   HtmConversionMockData._();
 
-  static HtmConversion single({int seed = 0}) {
+  static HtmConversion single({int seed = 0, int depth = 0}) {
     return HtmConversion.fromTrusted(
       html: 'html-${seed}',
       optionsJson: 'optionsjson-${seed}',
       resultJson: 'resultjson-${seed}',
       id: 'id-${seed}',
     );
+  }
+
+  static HtmConversion? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<HtmConversion> list({int count = 10}) {
@@ -444,7 +545,6 @@ class HtmConversionWireFixtures {
   }
 }
 
-
 String _boundaryDescribe(Object? value) {
   if (value == null) return 'null';
   final text = value.toString();
@@ -464,7 +564,6 @@ T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
   return null;
 }
 
-
 /// Typed lenses over [HtmConversion] — one per writable field.
 ///
 /// Compose with `then` to reach a nested value:
@@ -474,7 +573,7 @@ final class HtmConversionLenses {
 
   ZorphyLens<HtmConversion, String> get html =>
       const ZorphyLens<HtmConversion, String>(
-        path: '/html',
+        path: HtmConversion.htmlPointer,
         get: _getHtml,
         set: _setHtml,
       );
@@ -486,7 +585,7 @@ final class HtmConversionLenses {
 
   ZorphyLens<HtmConversion, String> get optionsJson =>
       const ZorphyLens<HtmConversion, String>(
-        path: '/optionsJson',
+        path: HtmConversion.optionsJsonPointer,
         get: _getOptionsJson,
         set: _setOptionsJson,
       );
@@ -498,7 +597,7 @@ final class HtmConversionLenses {
 
   ZorphyLens<HtmConversion, String> get resultJson =>
       const ZorphyLens<HtmConversion, String>(
-        path: '/resultJson',
+        path: HtmConversion.resultJsonPointer,
         get: _getResultJson,
         set: _setResultJson,
       );
@@ -510,7 +609,7 @@ final class HtmConversionLenses {
 
   ZorphyLens<HtmConversion, String> get id =>
       const ZorphyLens<HtmConversion, String>(
-        path: '/id',
+        path: HtmConversion.idPointer,
         get: _getId,
         set: _setId,
       );
@@ -520,7 +619,6 @@ final class HtmConversionLenses {
   static HtmConversion _setId(HtmConversion root, String value) =>
       root.copyWith(id: value);
 }
-
 
 /// Typed field descriptors over [HtmConversion] — one
 /// `ZorphyField` per payload field, inherited fields
@@ -534,7 +632,7 @@ abstract final class HtmConversionFields {
       ZorphyField<HtmConversion, String>(
         name: 'html',
         jsonKey: 'html',
-        pointer: '/html',
+        pointer: HtmConversion.htmlPointer,
         get: _getHtml,
         set: _setHtml,
       );
@@ -543,7 +641,7 @@ abstract final class HtmConversionFields {
       ZorphyField<HtmConversion, String>(
         name: 'optionsJson',
         jsonKey: 'optionsJson',
-        pointer: '/optionsJson',
+        pointer: HtmConversion.optionsJsonPointer,
         get: _getOptionsJson,
         set: _setOptionsJson,
       );
@@ -552,7 +650,7 @@ abstract final class HtmConversionFields {
       ZorphyField<HtmConversion, String>(
         name: 'resultJson',
         jsonKey: 'resultJson',
-        pointer: '/resultJson',
+        pointer: HtmConversion.resultJsonPointer,
         get: _getResultJson,
         set: _setResultJson,
       );
@@ -561,7 +659,7 @@ abstract final class HtmConversionFields {
       ZorphyField<HtmConversion, String>(
         name: 'id',
         jsonKey: 'id',
-        pointer: '/id',
+        pointer: HtmConversion.idPointer,
         get: _getId,
         set: _setId,
       );
@@ -595,22 +693,67 @@ abstract final class HtmConversionFields {
       root.copyWith(id: value);
 }
 
-
 /// The reflection-free descriptor for [HtmConversion] (issue #251).
 final class _HtmConversionDescriptor
-    implements ZorphyEntityDescriptor<HtmConversion> {
+    implements ZorphySingleKeyDescriptor<HtmConversion> {
   const _HtmConversionDescriptor._();
 
   String get typeName {
     return 'HtmConversion';
   }
 
+  int get schemaVersion {
+    return 1;
+  }
+
+  Map<String, Object?> Function(Map<String, Object?> raw, int fromVersion)?
+  get migrateWire {
+    return null;
+  }
+
+  List<Field<HtmConversion, Object?>> get principalKeyFields {
+    return [
+      Field<HtmConversion, Object?>(
+        'id',
+        (entity) => entity.id,
+        (entity, value) => entity.copyWith(id: value as String),
+      ),
+    ];
+  }
+
   Field<HtmConversion, Object?> get principalKeyField {
-    return Field<HtmConversion, Object?>(
-      'id',
-      (entity) => entity.id,
-      (entity, value) => entity.copyWith(id: value as String),
+    return principalKeyFields.single;
+  }
+
+  Map<String, Object?> encodeKey(HtmConversion entity) {
+    return <String, Object?>{'id': entity.id};
+  }
+
+  ZorphyBoundaryResult<void> validateKey(HtmConversion entity) {
+    final violations = <FieldViolation>[];
+    if (violations.isEmpty) return const BoundaryOk<void>(null);
+    return BoundaryErr<void>(
+      targetType: 'HtmConversion',
+      violations: List<FieldViolation>.unmodifiable(violations),
     );
+  }
+
+  String keyDigest(HtmConversion entity) {
+    return _keySegment('id', entity.id);
+  }
+
+  static String _keySegment(String field, Object? value) {
+    final text = value == null ? '' : value.toString();
+    final tag = value == null ? '~' : '=';
+    return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  Object? keyComponent(HtmConversion entity, String field) {
+    switch (field) {
+      case 'id':
+        return entity.id;
+    }
+    return null;
   }
 
   List<Field<HtmConversion, Object?>> get fields {
@@ -653,8 +796,11 @@ final class _HtmConversionDescriptor
     return entity.toWire();
   }
 
-  ZorphyBoundaryResult<HtmConversion> fromWire(Map<String, Object?> raw) {
-    return HtmConversion.fromWire(raw);
+  ZorphyBoundaryResult<HtmConversion> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return HtmConversion.fromWire(raw, mode: mode);
   }
 
   Object principalKeyOf(HtmConversion entity) {

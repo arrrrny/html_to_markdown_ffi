@@ -24,7 +24,7 @@
 library;
 
 import 'package:html_to_markdown_ffi_flutter/html_to_markdown_ffi_flutter.dart';
-import 'package:zuraffa/zuraffa.dart';
+import 'package:get_it/get_it.dart';
 
 /// A minimal port: the scenario only proves the contract is reachable, not
 /// that a conversion succeeds.

@@ -7,7 +7,7 @@
 // generated [HtmConversionDataSource] contract.
 import 'package:html_to_markdown_ffi_platform/html_to_markdown_ffi_platform.dart'
     show NativeLibrary, Visitor, convertWithNativeLibrary;
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zorphy_annotation/zorphy_annotation.dart' show ZorphyField;
 
 import '../../../domain/entities/htm_conversion/htm_conversion.dart';
 import 'htm_conversion_datasource.dart';
@@ -18,11 +18,9 @@ import 'htm_conversion_datasource.dart';
 /// the bridge's result json lands back in `resultJson`. [convertNow] is the
 /// synchronous in-process path (dart:ffi is synchronous); [get] adapts it to
 /// the generated async contract.
-class NativeHtmConversionDataSource
-    with Loggable, FailureHandler
-    implements HtmConversionDataSource {
+class NativeHtmConversionDataSource implements HtmConversionDataSource {
   NativeHtmConversionDataSource({NativeLibrary? library})
-      : _libraryOverride = library;
+    : _libraryOverride = library;
 
   final NativeLibrary? _libraryOverride;
 
@@ -41,32 +39,23 @@ class NativeHtmConversionDataSource
   }
 
   @override
-  Future<HtmConversion> get(QueryParams<HtmConversion> params) async {
-    final request = params.params?['request'];
-    if (request is! HtmConversion) {
-      throw ArgumentError.value(
-        request,
-        'params[request]',
-        'Expected the HtmConversion request entity',
-      );
-    }
-    final visitor = params.params?['visitor'];
-    return convertNow(request, visitor: visitor is Visitor ? visitor : null);
+  Future<HtmConversion> get(HtmConversion request, {Visitor? visitor}) async {
+    return convertNow(request, visitor: visitor);
   }
 
   @override
-  Future<HtmConversion> update(
-    UpdateParams<String, HtmConversionPatch> params,
-  ) async {
+  Future<HtmConversion> update(HtmConversionPatch patch) async {
     throw UnsupportedError(
-        'HtmConversion is produced by conversion, not updated in place');
+      'HtmConversion is produced by conversion, not updated in place',
+    );
   }
 
   @override
   Future<HtmConversion> toggle(
-    ToggleParams<String, Field<HtmConversion, dynamic>> params,
+    ZorphyField<HtmConversion, dynamic> field,
   ) async {
     throw UnsupportedError(
-        'HtmConversion is produced by conversion, not toggled in place');
+      'HtmConversion is produced by conversion, not toggled in place',
+    );
   }
 }

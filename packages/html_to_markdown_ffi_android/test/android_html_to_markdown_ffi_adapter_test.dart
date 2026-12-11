@@ -6,7 +6,7 @@ import 'dart:convert' show jsonEncode;
 import 'dart:io' show Platform;
 
 import 'package:test/test.dart';
-import 'package:zuraffa/zuraffa.dart';
+import 'package:get_it/get_it.dart';
 import 'package:html_to_markdown_ffi_platform/html_to_markdown_ffi_platform.dart';
 import 'package:html_to_markdown_ffi_android/html_to_markdown_ffi_android.dart';
 

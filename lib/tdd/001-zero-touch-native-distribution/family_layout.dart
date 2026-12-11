@@ -165,40 +165,90 @@ String declaredVersion(String packageName) {
 /// Pub's caret semantics: the constraint admits every version from the floor
 /// up to — but not including — the next release of the first component that
 /// is not zero. `^7.2.0` admits `7.9.1` but not `8.0.0`; `^0.2.0` admits
-/// `0.2.9` but not `0.3.0`; `^0.0.3` admits only `0.0.3`.
+/// `0.2.9` but not `0.3.0`; `^0.0.3` admits only `0.0.3`. A prerelease floor
+/// (`^8.0.0-dev.23`) keeps the same upper bound and admits its own release
+/// line: `8.0.0-dev.23` itself, later prereleases, and `8.0.0`.
 bool constraintAdmits(String constraint, String version) {
   if (!constraint.startsWith('^')) {
     throw StateError('Unsupported constraint form: $constraint');
   }
-  final floor = constraint.substring(1);
-  final floorParts = _parts(floor);
-  final versionParts = _parts(version);
-  if (versionParts.length != 3 || floorParts.length != 3) {
-    throw StateError('Unsupported version form: $constraint / $version');
-  }
-  if (_compare(versionParts, floorParts) < 0) return false;
-  if (floorParts[0] > 0) {
+  final floor = _Semver.parse(constraint.substring(1));
+  final candidate = _Semver.parse(version);
+  if (candidate.compareTo(floor) < 0) return false;
+  if (floor.major > 0) {
     // A caret constraint never crosses the major version.
-    return versionParts[0] == floorParts[0];
+    return candidate.major == floor.major;
   }
-  if (floorParts[1] > 0) {
+  if (floor.minor > 0) {
     // In the `0.x` line the caret never crosses the minor version.
-    return versionParts[0] == 0 && versionParts[1] == floorParts[1];
+    return candidate.major == 0 && candidate.minor == floor.minor;
   }
   // In the `0.0.x` line the caret never crosses the patch version.
-  return versionParts[0] == 0 &&
-      versionParts[1] == 0 &&
-      versionParts[2] == floorParts[2];
+  return candidate.major == 0 &&
+      candidate.minor == 0 &&
+      candidate.patch == floor.patch;
 }
 
-List<int> _parts(String version) =>
-    version.split('.').map((part) => int.parse(part)).toList();
+/// A parsed `X.Y.Z[-pre]` version: the numeric core plus semver prerelease
+/// precedence (a prerelease sorts below its release).
+class _Semver implements Comparable<_Semver> {
+  const _Semver(this.major, this.minor, this.patch, this.prerelease);
 
-int _compare(List<int> a, List<int> b) {
-  for (var i = 0; i < 3; i++) {
-    if (a[i] != b[i]) return a[i].compareTo(b[i]);
+  factory _Semver.parse(String version) {
+    final dash = version.indexOf('-');
+    final core = dash < 0 ? version : version.substring(0, dash);
+    final prerelease =
+        dash < 0 ? const <String>[] : version.substring(dash + 1).split('.');
+    final parts = core.split('.');
+    if (parts.length != 3) {
+      throw StateError('Unsupported version form: $version');
+    }
+    return _Semver(
+      int.parse(parts[0]),
+      int.parse(parts[1]),
+      int.parse(parts[2]),
+      prerelease,
+    );
   }
-  return 0;
+
+  final int major;
+  final int minor;
+  final int patch;
+  final List<String> prerelease;
+
+  @override
+  int compareTo(_Semver other) {
+    for (final pair in [
+      (major, other.major),
+      (minor, other.minor),
+      (patch, other.patch),
+    ]) {
+      final compare = pair.$1.compareTo(pair.$2);
+      if (compare != 0) return compare;
+    }
+    if (prerelease.isEmpty && other.prerelease.isEmpty) return 0;
+    // A release outranks a prerelease of the same core.
+    if (prerelease.isEmpty) return 1;
+    if (other.prerelease.isEmpty) return -1;
+    final length = prerelease.length < other.prerelease.length
+        ? prerelease.length
+        : other.prerelease.length;
+    for (var i = 0; i < length; i++) {
+      final compare = _compareIdentifier(prerelease[i], other.prerelease[i]);
+      if (compare != 0) return compare;
+    }
+    return prerelease.length.compareTo(other.prerelease.length);
+  }
+
+  static int _compareIdentifier(String a, String b) {
+    final aNumber = int.tryParse(a);
+    final bNumber = int.tryParse(b);
+    if (aNumber != null && bNumber != null) return aNumber.compareTo(bNumber);
+    // Numeric identifiers sort below alphanumeric ones.
+    if (aNumber != null) return -1;
+    if (bNumber != null) return 1;
+    return a.compareTo(b);
+  }
 }
 
 /// The files a family package ships that would ask the consumer to change

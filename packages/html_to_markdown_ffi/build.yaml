@@ -6,9 +6,8 @@ targets:
         generate_for:
           - lib/src/**
           - test/**
-      # zorphy 3 owns the colocated `.g.dart` output for archetype
-      # libraries; source_gen's combining builder would claim the same
-      # files, so the combiner stays off here (json_serializable is no
-      # longer a dependency of this package).
+      # Zorphy owns colocated .g.dart outputs in v3; source_gen's auto-applied
+      # combining builder would claim the same files (zorphy's own build.yaml
+      # disables it for the same reason).
       source_gen:combining_builder:
         enabled: false
