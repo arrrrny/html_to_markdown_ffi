@@ -41,7 +41,7 @@ dependencies:
   zorphy_annotation: ^3.6.0
   zuraffa_ffi: ^8.0.0-dev.23
   zuraffa_ffi_platform: ^8.0.0-dev.23
-  html_to_markdown_ffi: ^1.2.3
-  html_to_markdown_ffi_flutter: ^1.2.3
-  html_to_markdown_ffi_platform: ^1.2.3
+  html_to_markdown_ffi: ^1.5.0-dev.27
+  html_to_markdown_ffi_flutter: ^1.5.0-dev.27
+  html_to_markdown_ffi_platform: ^1.5.0-dev.27
 
