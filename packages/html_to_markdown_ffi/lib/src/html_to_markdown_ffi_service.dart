@@ -9,6 +9,7 @@
 //      consumers that never register an adapter.
 // Lifecycle mistakes surface as typed [HtmlToMarkdownFfiException]s before
 // they reach the platform.
+import 'package:get_it/get_it.dart';
 import 'package:html_to_markdown_ffi_platform/html_to_markdown_ffi_platform.dart'
     show
         ConversionOptions,
@@ -17,9 +18,6 @@ import 'package:html_to_markdown_ffi_platform/html_to_markdown_ffi_platform.dart
         HtmlToMarkdownFfiPort,
         NativeLibrary,
         Visitor;
-import 'package:zuraffa/zuraffa.dart';
-
-import 'domain/entities/htm_conversion/htm_conversion.dart';
 import 'htm_conversion_mapping.dart';
 import 'data/datasources/htm_conversion/native_htm_conversion_datasource.dart';
 import 'data/repositories/data_htm_conversion_repository.dart';
@@ -117,13 +115,7 @@ class HtmlToMarkdownFfiService {
       id: _nextId(),
       options: options,
     );
-    final done = await useCase.execute(
-      QueryParams<HtmConversion>(params: {
-        'request': request,
-        'visitor': ?visitor,
-      }),
-      null,
-    );
+    final done = await useCase.execute(request, visitor: visitor);
     return toConversionResult(done);
   }
 

@@ -21,7 +21,7 @@ HtmConversion buildConversionRequest(
   ConversionOptions? options,
 }) {
   final opts = options ?? ConversionOptions();
-  return HtmConversion(
+  return HtmConversion.fromTrusted(
     id: id,
     html: html,
     optionsJson: dart_convert.jsonEncode(opts.toJson()),

@@ -10,7 +10,7 @@ library;
 import 'family_layout.dart';
 
 /// The latest published zuraffa release the family must resolve against.
-const String a5LatestZuraffa = '7.5.0';
+const String a5LatestZuraffa = '8.0.0-dev.23';
 
 /// Scenario runner for behavior A5.
 ///

@@ -114,7 +114,7 @@ void main() {
       test(
         'A4 — a constraint that admits the shared release reports no violation',
         () {
-          expect(subject.checkSharedConstraint('^7.3.0'), isEmpty);
+          expect(subject.checkSharedConstraint('^8.0.0-dev.10'), isEmpty);
         },
       );
 
@@ -132,21 +132,21 @@ void main() {
       test(
         'A4 — a constraint below the shared release but still admitting it is reported as valid',
         () {
-          // `^7.2.0` has a lower floor than 7.3.0 but still admits it: pub's
-          // caret in the `7.x` line spans the whole minor.
-          expect(subject.checkSharedConstraint('^7.2.0'), isEmpty);
+          // `^8.0.0-dev.1` has a lower floor than 8.0.0-dev.23 but still
+          // admits it: pub's caret in the `8.x` line spans the whole major.
+          expect(subject.checkSharedConstraint('^8.0.0-dev.1'), isEmpty);
         },
       );
 
       test(
         'A4 — a constraint that does not admit the shared release is reported',
         () {
-          final violations = subject.checkSharedConstraint('^6.0.0');
+          final violations = subject.checkSharedConstraint('^7.6.1');
           expect(
             violations,
             contains(
               'The html platform package does not depend on a shared envelope '
-              'core that carries 7.5.0 (constraint: ^6.0.0).',
+              'core that carries 8.0.0-dev.23 (constraint: ^7.6.1).',
             ),
           );
           expect(violations, hasLength(1));
