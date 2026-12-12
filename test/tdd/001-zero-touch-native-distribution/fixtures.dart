@@ -170,7 +170,7 @@ List<int> fakeElfBytes({bool exportsEntryPoint = true}) => <int>[
 String goodMemberPubspec(
   String name, {
   String version = '1.2.3',
-  String zuraffaConstraint = '^8.0.0-dev.23',
+  String zuraffaConstraint = '^8.0.0-dev.27',
   String? ffiPlatform,
   bool resolvesThroughWorkspace = true,
   bool declaresSharedEnvelope = false,

@@ -153,7 +153,7 @@ void main() {
           expect(
             subject.checkZuraffaRelease(RepoLayout(fixture.root)),
             contains(
-              'html_to_markdown_ffi_macos does not admit zuraffa 8.0.0-dev.23 '
+              'html_to_markdown_ffi_macos does not admit zuraffa 8.0.0-dev.27 '
               '(constraint: ^6.0.0).',
             ),
           );
@@ -171,7 +171,7 @@ void main() {
               'html_to_markdown_ffi_macos',
               ffiPlatform: 'macos',
             ),
-            '  zuraffa: ^8.0.0-dev.23\n',
+            '  zuraffa: ^8.0.0-dev.27\n',
           ),
         );
         expect(
@@ -198,7 +198,7 @@ void main() {
           subject.checkZuraffaRelease(RepoLayout(fixture.root)),
           contains(
             'html_to_markdown_ffi_macos declares a different zuraffa '
-            'constraint than the rest of the family (^7.6.1 vs ^8.0.0-dev.23).',
+            'constraint than the rest of the family (^7.6.1 vs ^8.0.0-dev.27).',
           ),
         );
       });
