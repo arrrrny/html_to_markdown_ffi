@@ -17,7 +17,7 @@ dependencies:
   # Flutter SDK — so the same import path works in a Flutter app and in a
   # CLI.
   html_to_markdown_ffi: ^1.4.0
-  zuraffa: ^8.0.0-dev.23
+  zuraffa: ^8.0.0-dev.27
   # The three platform adapters. They are named as the `default_package` of
   # their platform below, so the native library is linked in by the family
   # itself and the consumer wires nothing.

@@ -311,6 +311,40 @@ final class HtmConversionPatch implements ZorphyPatch<HtmConversion> {
   }
 
   @override
+  Set<String> get changedPaths {
+    final paths = <String>{};
+    for (final pointer in this.html.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? HtmConversion.htmlPointer
+            : '${HtmConversion.htmlPointer}$pointer',
+      );
+    }
+    for (final pointer in this.optionsJson.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? HtmConversion.optionsJsonPointer
+            : '${HtmConversion.optionsJsonPointer}$pointer',
+      );
+    }
+    for (final pointer in this.resultJson.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? HtmConversion.resultJsonPointer
+            : '${HtmConversion.resultJsonPointer}$pointer',
+      );
+    }
+    for (final pointer in this.id.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? HtmConversion.idPointer
+            : '${HtmConversion.idPointer}$pointer',
+      );
+    }
+    return paths;
+  }
+
+  @override
   HtmConversion apply(covariant HtmConversion target) {
     if (isEmpty) return target;
     return target.copyWith(
@@ -388,14 +422,24 @@ final class HtmConversionPatch implements ZorphyPatch<HtmConversion> {
 
   static HtmConversionPatch diff(HtmConversion previous, HtmConversion next) {
     if (identical(previous, next)) return HtmConversionPatch();
-    var changes = HtmConversionPatch();
-    if (previous.html != next.html) changes = changes.withHtml(next.html);
-    if (previous.optionsJson != next.optionsJson)
-      changes = changes.withOptionsJson(next.optionsJson);
-    if (previous.resultJson != next.resultJson)
-      changes = changes.withResultJson(next.resultJson);
-    if (previous.id != next.id) changes = changes.withId(next.id);
-    return changes;
+    final patch_html = previous.html != next.html
+        ? PatchValue<String>.set(next.html)
+        : const PatchValue<String>.unchanged();
+    final patch_optionsJson = previous.optionsJson != next.optionsJson
+        ? PatchValue<String>.set(next.optionsJson)
+        : const PatchValue<String>.unchanged();
+    final patch_resultJson = previous.resultJson != next.resultJson
+        ? PatchValue<String>.set(next.resultJson)
+        : const PatchValue<String>.unchanged();
+    final patch_id = previous.id != next.id
+        ? PatchValue<String>.set(next.id)
+        : const PatchValue<String>.unchanged();
+    return HtmConversionPatch(
+      html: patch_html,
+      optionsJson: patch_optionsJson,
+      resultJson: patch_resultJson,
+      id: patch_id,
+    );
   }
 
   static ZorphyBoundaryResult<HtmConversionPatch> fromWire(
@@ -756,6 +800,28 @@ final class _HtmConversionDescriptor
     return null;
   }
 
+  ZorphyBoundaryResult<String> decodeKey(Map<String, Object?> key) {
+    final violations = <FieldViolation>[];
+    final c0 = key['id'];
+    if (c0 is! String) {
+      violations.add(
+        FieldViolation(
+          path: HtmConversion.idPointer,
+          expected: 'String',
+          actual: c0 == null ? 'null' : c0.runtimeType.toString(),
+          code: c0 == null ? 'missing_principal_key' : 'invalid_principal_key',
+        ),
+      );
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr(
+        targetType: 'HtmConversion',
+        violations: List<FieldViolation>.unmodifiable(violations),
+      );
+    }
+    return BoundaryOk(c0 as String);
+  }
+
   List<Field<HtmConversion, Object?>> get fields {
     return [
       Field<HtmConversion, Object?>(
@@ -779,6 +845,10 @@ final class _HtmConversionDescriptor
         (entity, value) => entity.copyWith(id: value as String),
       ),
     ];
+  }
+
+  List<ZorphyIndex<HtmConversion>> get indexes {
+    return const <ZorphyIndex<HtmConversion>>[];
   }
 
   ZorphyPatch<HtmConversion> diff(HtmConversion previous, HtmConversion next) {

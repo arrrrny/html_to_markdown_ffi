@@ -35,10 +35,10 @@ dependencies:
   # The family members are reachable from the workspace root, so the
   # scenarios can assert the family's public contract at runtime instead of
   # reading its source text.
-  zuraffa: ^8.0.0-dev.23
+  zuraffa: ^8.0.0-dev.27
   # Pinned to match the builder (zorphy 3.3.9) and the committed generated
   # entity; a caret resolves a descriptor contract the entity does not meet.
-  zorphy_annotation: 3.3.9
+  zorphy_annotation: ^3.6.0
   zuraffa_ffi: ^8.0.0-dev.23
   zuraffa_ffi_platform: ^8.0.0-dev.23
   html_to_markdown_ffi: ^1.2.3

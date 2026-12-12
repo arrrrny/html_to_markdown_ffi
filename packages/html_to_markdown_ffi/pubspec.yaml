@@ -16,8 +16,8 @@ dependencies:
   # Pinned: no lockfile is committed, so a caret would resolve the newest
   # zorphy_annotation, whose descriptor contract the committed generated
   # entity does not implement (the builder here is zorphy 3.3.9).
-  zorphy_annotation: 3.3.9
-  zuraffa: ^8.0.0-dev.23
+  zorphy_annotation: ^3.6.0
+  zuraffa: ^8.0.0-dev.27
   # The shared, Flutter-free core: the port contract, the native-library
   # loader, and the in-process conversion bridge. It asks for no Flutter
   # SDK, so this package stays resolvable for a consumer that is not a
@@ -30,7 +30,7 @@ dev_dependencies:
   # longer depends on zorphy, so the builder must resolve here directly (the
   # same rule that keeps a configured builder declared by its own package,
   # issue #13).
-  zorphy: ^3.3.9
+  zorphy: ^3.6.0
   lints: ^6.0.0
   test: ^1.25.0
 
