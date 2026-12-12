@@ -22,7 +22,9 @@
 - **Pre-publish**: `./scripts/prepare_for_publish.sh <version>` — creates `publish-<version>` branch, bumps all package versions + in-family constraints, propagates the root CHANGELOG entry into each package, commits
 - **Publish**: `./scripts/publish.sh` — dry-run + publish per package in order, waits for pub.dev propagation (needs flutter/dart on PATH)
 - **Post-publish**: `./scripts/push_to_master.sh -f` — merges the publish branch to master, tags, pushes, deletes the branch
-- **Restore dev**: not needed — `dependency_overrides` are stripped by pub on publish; nothing to convert back
+- **Assert tag**: `git ls-remote --tags origin <version>` must be non-empty before the release is called complete
+- **Restore dev**: `./scripts/restore_dev_setup.sh` — puts `resolution: workspace` back on every member after the publish merge; without it the workspace no longer resolves
+- **Lock**: `dart pub get --enforce-lockfile` must pass after the restore
 
 ## Workflow
 
@@ -31,8 +33,12 @@
 3. `git push origin publish-<version>`
 4. `bash scripts/publish.sh` (allow 10-30 min: propagation waits between packages)
 5. `bash scripts/push_to_master.sh -f`
+6. `bash scripts/restore_dev_setup.sh` then `dart pub get --enforce-lockfile`, and commit the restore
 
 ## Notes
 
 - `zikzak`-style sibling path overrides never need converting: pub ignores `dependency_overrides` when publishing.
 - Sibling packages fail `dart pub publish --dry-run` until their hosted in-family dependencies exist on pub.dev — publish in order and each dry-run goes green in turn.
+- While the family depends on a zuraffa prerelease (`8.0.0-dev.x`), the dry-run exits 65 on advisory warnings alone ("should themselves be published as a pre-release", plus the deliberate exact `zorphy_annotation` pin). `publish.sh`'s retry loop reads that as a propagation failure and waits 20 minutes before aborting (issue #19). The 1.4.0 legs were driven accepting a dry-run whose only findings are warnings, then `dart pub publish --force`. A prerelease family version is not an option: the in-family `^<version>` constraints would not resolve it.
+- Root `dart pub get` does not resolve on the publish branch (members are stripped of `resolution: workspace`); resolve the release tree per package. The family test suite runs against master, whose code is identical to the release commit (the release commit only touches pubspec versions and CHANGELOGs).
+- `dart format --set-exit-if-changed` is red on this repo under the current formatter and was already red at 1.3.2; it is not a release gate until the tree is reformatted once.
