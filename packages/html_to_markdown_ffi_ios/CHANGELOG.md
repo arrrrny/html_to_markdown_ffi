@@ -1,3 +1,32 @@
+## 1.4.0 - 2026-12-12
+
+### zorphy 3 archetypes on zuraffa 8
+
+- **`HtmConversion` is a zorphy 3 archetype.** The entity declares
+  `@ZorphyEntity(principalKey: #id)` instead of the zorphy 2
+  `@Zorphy(generateJson: true, generateCompareTo: true)`, and
+  `htm_conversion.zorphy.dart` is regenerated against zorphy 3. The
+  json_serializable `htm_conversion.g.dart` part is retired with it: zorphy 3
+  generates the entity's wire codec itself.
+- **The family rides zuraffa 8** (`^8.0.0-dev.23`): `zuraffa`, `zuraffa_ffi`
+  and `zuraffa_ffi_platform` move together across every package.
+  `zorphy_annotation` is pinned to `3.3.9` to match the builder and the
+  committed generated entity, and `get_it` is a regular dependency of the
+  packages whose DI registration the generated code uses.
+- **The domain layer is adapted to the zuraffa 8 kernel.** `QueryParams`,
+  `UpdateParams` and `ToggleParams` and the `Loggable`/`FailureHandler`
+  mixins are gone (zuraffa#2176): the datasource and repository contracts take
+  the request entity plus an optional `Visitor` for `get`, the patch entity
+  for `update`, and a `ZorphyField` for `toggle`. The native datasource
+  therefore reads the request directly instead of pulling it out of a params
+  map.
+- **All six member packages declare `resolution: workspace` again**, so the
+  workspace resolves and `dart test` at the repository root runs the family
+  suite.
+- **The unreferenced 93 MB iOS static archives** are removed from
+  `html_to_markdown_ffi_ios/native`; the xcframework is the iOS delivery
+  surface.
+
 ## 1.3.2 - 2026-11-16
 
 ### macOS: the per-slice dylibs are back
