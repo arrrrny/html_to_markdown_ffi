@@ -50,6 +50,9 @@ void main() {
   });
 
   test('the dylibs are ad-hoc signed, so arm64 can dlopen them', () {
+    // `codesign` is a macOS tool; on any other host the signature cannot
+    // be inspected, so the check only runs where it means something.
+    if (!Platform.isMacOS) return;
     // macOS refuses to load an arm64 image that carries no signature at all.
     // `scripts/build_native.sh` re-signs after copying; a hand-copied
     // artifact from `target/` silently loses this.
