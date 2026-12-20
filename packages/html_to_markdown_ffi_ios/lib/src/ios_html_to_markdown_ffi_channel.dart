@@ -10,10 +10,7 @@ import 'ios_html_to_markdown_ffi_exception.dart';
 class IosHtmlToMarkdownFfiChannel {
   /// Native codes that map recoverable; everything else (including
   /// unknown codes) is non-recoverable, preserved verbatim.
-  static const Set<String> recoverableCodes = {
-    'not_supported',
-    'timeout',
-  };
+  static const Set<String> recoverableCodes = {'not_supported', 'timeout'};
 
   final ChannelInvoke invoke;
   final Duration timeout;
@@ -70,19 +67,30 @@ class IosHtmlToMarkdownFfiChannel {
   Future<Map<String, Object?>?> call(
     String method,
     Map<String, Object?> args,
-  ) =>
-      PlatformHtmlToMarkdownFfiEnvelope(
-        invoke: invoke,
-        timeout: timeout,
-        onTyped: IosHtmlToMarkdownFfiException.new,
-        mapNativeError: _mapNativeError,
-        isTypedError: (error) => error is IosHtmlToMarkdownFfiException,
-      ).call(method, args);
-
-  static Exception _mapNativeError(String code, String message) =>
-      IosHtmlToMarkdownFfiException(
-        code,
-        message,
-        recoverable: recoverableCodes.contains(code),
+  ) async {
+    // The shared envelope yields Result<Map?, AppFailure> since
+    // zuraffa_ffi 8.0.0-dev.33; the channel keeps its typed-exception
+    // surface by bridging this adapter's taxonomy across that boundary.
+    final result = await PlatformHtmlToMarkdownFfiEnvelope(
+      invoke: (method, args) async {
+        try {
+          return await invoke(method, args);
+        } on IosHtmlToMarkdownFfiException catch (error) {
+          return {
+            'error': {'code': error.code, 'message': error.message},
+          };
+        }
+      },
+      timeout: timeout,
+    ).call(method, args);
+    final failure = result.errorOrNull;
+    if (failure != null) {
+      throw IosHtmlToMarkdownFfiException(
+        failure.code ?? 'channel_error',
+        failure.message,
+        recoverable: recoverableCodes.contains(failure.code),
       );
+    }
+    return result.valueOrNull;
+  }
 }

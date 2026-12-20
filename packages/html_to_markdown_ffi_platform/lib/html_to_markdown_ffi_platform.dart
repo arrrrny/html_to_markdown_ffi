@@ -23,9 +23,4 @@ export 'src/native_conversion.dart'
 export 'src/platform_html_to_markdown_ffi_envelope.dart';
 export 'visitor.dart';
 export 'package:zuraffa_ffi_platform/zuraffa_ffi_platform.dart'
-    show
-        ChannelInvoke,
-        PlatformErrorMapper,
-        PlatformExceptionFactory,
-        PlatformFfiEnvelope,
-        TypedErrorPredicate;
+    show ChannelInvoke, PlatformErrorMapper, PlatformFfiEnvelope;
