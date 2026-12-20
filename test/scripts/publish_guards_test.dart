@@ -191,6 +191,54 @@ void main() {
     });
   });
 
+  group('publish.sh — advisory-warning dry-run (issue 19)', () {
+    test('proceeds when the dry-run exits 65 with warnings only', () {
+      final repo = buildScratchWorkspace(
+        version: '1.0.0',
+        scriptName: 'publish.sh',
+      );
+
+      // Stub the pub/network surface: `dart pub publish --dry-run` answers
+      // exactly what pub answers for an advisory-warning-only run (exit 65,
+      // "Package has 2 warnings."), while `--force` succeeds. `sleep` is a
+      // no-op so a retrying loop fails fast instead of eating 20 minutes.
+      final bin = Directory('${repo.path}/stubbin')
+        ..createSync(recursive: true);
+      final dryRunLog = File('${repo.path}/dry-run-calls.log');
+      final curl = File('${bin.path}/curl')
+        ..writeAsStringSync("#!/bin/sh\necho '{}'\n");
+      final dartStub = File('${bin.path}/dart')
+        ..writeAsStringSync(
+          '#!/bin/sh\n'
+          'if [ "\$1 \$2 \$3" = "pub publish --dry-run" ]; then\n'
+          '  echo "\$PWD" >> "${dryRunLog.path}"\n'
+          '  echo "Package has 2 warnings."\n'
+          '  exit 65\n'
+          'fi\n'
+          'exit 0\n',
+        );
+      final sleepStub = File('${bin.path}/sleep')
+        ..writeAsStringSync('#!/bin/sh\nexit 0\n');
+      for (final f in [curl, dartStub, sleepStub]) {
+        runSync('chmod', ['755', f.path], cwd: bin);
+      }
+
+      final out = runScript(
+        '${repo.path}/scripts/publish.sh',
+        [],
+        cwd: repo,
+        env: {'PATH': '${bin.path}:/usr/bin:/bin'},
+      );
+      expect(out, contains('exit=0'), reason: out);
+      expect(out, contains('All packages published.'), reason: out);
+      expect(
+        dryRunLog.readAsLinesSync().length,
+        familyPackages.length,
+        reason: 'a warning-only dry-run must not be retried:\n$out',
+      );
+    });
+  });
+
   group('publish.sh — duplicate-version abort (issue 5, AC-2)', () {
     test(
       'aborts non-zero when a package version already exists on pub.dev',

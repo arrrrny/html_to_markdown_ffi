@@ -29,9 +29,24 @@ for pkg in "${PACKAGES_IN_ORDER[@]}"; do
     # minutes after the API starts listing it, so a dependent's dry-run can
     # fail to resolve the in-family dependency even though the version is
     # already up. Retry until the solver catches up.
+    # A non-zero dry-run is not always a propagation failure: pub exits 65
+    # when the only findings are advisory warnings (e.g. the pre-release
+    # family warning, or the deliberate exact zorphy_annotation pin). Those
+    # never clear by waiting, so a warning-only dry-run is accepted and
+    # `dart pub publish --force` takes it (issue #19). Only a dry-run that
+    # reports errors - or fails before validation, e.g. an unresolved
+    # in-family dependency - is retried.
     dry_run_ok=0
     for i in $(seq 1 40); do
-        if dart pub publish --dry-run; then dry_run_ok=1; break; fi
+        if dry_run_out=$(dart pub publish --dry-run 2>&1); then dry_run_ok=1; break; fi
+        echo "$dry_run_out"
+        warnings=$(printf '%s\n' "$dry_run_out" | sed -n 's/^Package has \([0-9][0-9]*\) warnings\?\.$/\1/p' | tail -1)
+        errors=$(printf '%s\n' "$dry_run_out" | sed -n 's/^Package has \([0-9][0-9]*\) errors\?\.$/\1/p' | tail -1)
+        if [ "${errors:-0}" = 0 ] && [ "${warnings:-0}" -gt 0 ]; then
+            echo -e "${YELLOW}Dry-run for $pkg reports advisory warnings only - proceeding.${NC}"
+            dry_run_ok=1
+            break
+        fi
         echo -e "${YELLOW}Dry-run for $pkg cannot resolve yet - waiting for pub.dev propagation.${NC}"
         sleep 30
     done
